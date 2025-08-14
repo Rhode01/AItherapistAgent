@@ -8,7 +8,7 @@ from src.agents.tools.tools import (
 )
 from src.data.load_data import load_csv_to_vectorstore
 from src.agents.router.llm_router import route_user_query
-from src.tamplate.prompt import THERAPY_AGENT_PREFIX, THERAPY_AGENT_SUFFIX,mood_prompt, mood_games_prefix,mood_games_suffix
+from src.template.prompt import THERAPY_AGENT_PREFIX, THERAPY_AGENT_SUFFIX,mood_prompt, mood_games_prefix,mood_games_suffix
 import json
 retriever, vectordb = load_csv_to_vectorstore()
 

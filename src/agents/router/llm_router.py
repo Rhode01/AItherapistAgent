@@ -1,9 +1,9 @@
 import json
 import re
-from langchain.chains import LLMChain
-from langchain.prompts import PromptTemplate
 from src.model.model import client
 from src.tamplate.prompt import ROUTER_PROMPT
+from langchain_core.prompts import PromptTemplate
+from langchain.schema import RunnableSequence
 
 DESTINATIONS = {
     "TherapyAgent": "Empathetic support, multilingual, problem-solving; can use tools (mood tracker, resources, scheduling, audio).",
@@ -14,11 +14,11 @@ DESTINATIONS = {
 }
 
 prompt = PromptTemplate(
-    input_variables=["destinations", "user_input"],
+    input_variables=["destinations", "user_input", "agent_scratchpad"],
     template=ROUTER_PROMPT
 )
 
-router_chain = LLMChain(llm=client, prompt=prompt, output_key="text")
+router_chain = RunnableSequence(prompt | client)
 
 def _parse_json(raw: str):
     raw = raw.strip()
@@ -34,7 +34,7 @@ def _parse_json(raw: str):
     return None
 
 def route_user_query(user_input: str):
-    result = router_chain.run(destinations=json.dumps(DESTINATIONS), user_input=user_input)
+    result = router_chain.invoke(destinations=json.dumps(DESTINATIONS), user_input=user_input, agent_scratchpad="")
     parsed = _parse_json(result)
     if parsed and "agent" in parsed:
         agent = parsed["agent"]
@@ -43,4 +43,3 @@ def route_user_query(user_input: str):
             return "TherapyAgent", f"Invalid agent '{agent}' — defaulting to TherapyAgent."
         return agent, reason
     return "TherapyAgent", "Router parse failed — defaulting to TherapyAgent."
-
